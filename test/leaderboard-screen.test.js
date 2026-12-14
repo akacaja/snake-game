@@ -403,3 +403,32 @@ test('the CSS of the addon has no @media, animation or transition, and the :has(
   assert.ok(rule, 'there is a :has() rule');
   assert.ok(!rule.split('{')[0].includes(','), 'the :has() selector has a comma');
 });
+
+test('every focus the addon makes keeps the page still (preventScroll): open, errors, Escape and save', async () => {
+  const noScroll = (screen, what) => {
+    assert.ok(screen.dom.focusLog.length > 0, `${what}: some focus happened`);
+    for (const f of screen.dom.focusLog) assert.deepEqual(plain(f.options), { preventScroll: true }, what); // plain: the addon runs in another realm
+  };
+  const first = open();
+  noScroll(first, 'open');
+
+  const format = open();
+  format.dom.focusLog.length = 0;
+  await submit(format, 'ab');
+  noScroll(format, 'format error');
+
+  const offline = open({ attrs: { 'leaderboard-url': 'https://scores.example.org/api' }, fetch: fakeFetch(new Error('offline')) });
+  offline.dom.focusLog.length = 0;
+  await submit(offline, 'Ana');
+  noScroll(offline, 'offline error');
+
+  const esc = open();
+  esc.dom.focusLog.length = 0;
+  esc.input.dispatchEvent(esc.dom.event('keydown', { key: 'Escape', bubbles: true }));
+  noScroll(esc, 'Escape');
+
+  const saved = open();
+  saved.dom.focusLog.length = 0;
+  await submit(saved, 'Ana');
+  noScroll(saved, 'save');
+});

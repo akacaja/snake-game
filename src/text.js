@@ -9,7 +9,7 @@ export const DEFAULT_TEXTS = {
   playAgain: 'Play again',
   pause: 'Pause',
   resume: 'Resume',
-  paused: 'Paused. Press space to continue.',
+  paused: 'Paused. Tap the board or press space to continue.',
   close: 'Close game',
   ate: 'Score {score}',
   ateFood: 'Ate {food}. Score {score}',

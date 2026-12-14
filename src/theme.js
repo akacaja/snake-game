@@ -48,6 +48,7 @@ export const TOKEN_DEFS = [
   { name: 'board-share', kind: 'percentage', value: '75%', doc: 'Share of the screen the board takes on phones, in modal mode: width when lying down, height when standing.' },
   // Text and controls
   { name: 'text-color', kind: 'color', value: '#1a1a1a', doc: 'Color of the texts. Keep a contrast of at least 4.5:1 with the background.' },
+  { name: 'bar-color', kind: 'color', skin: false, value: 'var(--snake-text-color, currentColor)', doc: 'Inline only: score, Pause and × above the board, on your page. Default: --snake-text-color, else the page text color. Never the skin.' },
   { name: 'font', kind: 'text', value: 'system-ui, sans-serif', doc: 'Font family of the texts.' },
   { name: 'font-size', kind: 'length', value: '14px', doc: 'Size of the texts.' },
   { name: 'focus-color', kind: 'color', value: '#111111', doc: 'Color of the keyboard focus outline.' },
@@ -61,7 +62,9 @@ export const TOKEN_DEFS = [
 ];
 
 // Colors have one more layer: --snake-x (the owner), then --_skin-x (the skin palette, see skins.js), then the default.
-const fallback = (t) => (t.kind === 'color' ? `var(--_skin-${t.name}, ${t.value})` : t.value);
+// A color with `skin: false` (bar-color) skips the skin layer: it never takes the skin's color.
+export const hasSkinLayer = (t) => t.kind === 'color' && t.skin !== false;
+const fallback = (t) => (hasSkinLayer(t) ? `var(--_skin-${t.name}, ${t.value})` : t.value);
 const declarations = TOKEN_DEFS.map((t) => `  /* ${t.doc} */\n  --_${t.name}: var(--snake-${t.name}, ${fallback(t)});`).join('\n');
 
 export const themeCSS = `
@@ -76,11 +79,11 @@ ${declarations}
 *, *::before, *::after { box-sizing: border-box; }
 
 .frame {
-  color: var(--_text-color);
   font-family: var(--_font);
   font-size: var(--_font-size);
   line-height: 1.4;
 }
+dialog.frame, .board { color: var(--_text-color); }
 dialog.frame {
   position: fixed;
   inset: 0;
@@ -110,7 +113,7 @@ div.frame { max-width: 100%; }
   min-width: var(--_button-size);
   min-height: var(--_button-size);
   padding: 0 1rem;
-  border: 1px solid var(--_text-color);
+  border: 1px solid currentColor;
   border-radius: 999px;
   background: transparent;
   color: inherit;
@@ -119,6 +122,10 @@ div.frame { max-width: 100%; }
 }
 .btn:hover { background: var(--_grid-color); }
 .btn.icon { padding: 0; font-size: 1.5em; line-height: 1; }
+/* Inline: the bar sits on the page, not on the board, so it never takes the skin's text color. */
+div.frame .bar { color: var(--_bar-color); }
+div.frame .bar .btn:hover { background: transparent; box-shadow: inset 0 0 0 1px currentColor; }
+div.frame .bar :focus-visible { outline-color: var(--snake-focus-color, currentColor); }
 
 .board {
   position: relative;

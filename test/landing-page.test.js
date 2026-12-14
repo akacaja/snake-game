@@ -177,7 +177,7 @@ test('index.html loads the game, the 3 skins, the addon and the landing script, 
   for (const skin of ['natal', 'halloween', 'carnaval']) assert.match(html, new RegExp(`<script src="skins/${skin}\\.js"></script>`));
   assert.match(html, /<script src="addons\/leaderboard\.js"><\/script>/);
   assert.match(html, /<script type="module" src="site\/landing\.js"><\/script>/);
-  assert.match(html, /<snake-game id="preview" mode="inline" text-paused="Paused\. Press Resume or Space to play\."><\/snake-game>/);
+  assert.match(html, /<snake-game id="preview" mode="inline" text-paused="Click the board or press space to play\."><\/snake-game>/);
 });
 
 // ---- features on a phone: the panel moves under the description of the open item (card 9) ----
@@ -195,4 +195,18 @@ test('features.js moves the panel in both directions, follows matchMedia and kee
   // The entrance animation of a scene is on .scene, not on the scaled .scene__frame (it would drop the scale for 300 ms).
   assert.match(css, /\.scene:not\(\[hidden\]\)\s*\{\s*animation:\s*rise/);
   assert.ok(!/\.scene__frame\s*\{\s*animation/.test(css));
+});
+
+test('the card around the preview is always white: no --preview-surface, and .preview paints var(--surface)', () => {
+  assert.ok(!css.includes('--preview-surface'));
+  assert.ok(!read('site/landing.js').includes('--preview-surface'));
+  const rule = /\n\.preview \{([^}]*)\}/.exec(css);
+  assert.ok(rule, 'the .preview rule');
+  assert.match(rule[1], /background: var\(--surface\);/);
+});
+
+test('the playground card turns off scroll anchoring, so "Show the game" does not move the page', () => {
+  const rule = /\n\.playground__card \{([^}]*)\}/.exec(css);
+  assert.ok(rule, 'the .playground__card rule');
+  assert.match(rule[1], /overflow-anchor:\s*none;/);
 });

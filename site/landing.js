@@ -78,97 +78,26 @@ function applyState() {
 
 let introTimer = 0;
 let introRun = 0; // counts the openings, so a slow opening cannot pause a newer one
-let quiet = false; // true while the preview opens or restarts by itself, so the focus handlers stay out of the way
+let quiet = false; // true while the preview closes to play a new intro, so the close handlers stay out of the way
 let pressing = false;
 
-function waitForEngine() {
-  return new Promise((resolve) => {
-    let tries = 0;
-    const look = () => {
-      if (preview.engine || ++tries > 120) resolve(preview.engine);
-      else requestAnimationFrame(look);
-    };
-    look();
-  });
-}
-
-// Opens the game without taking the focus (open() focuses the board), lets the intro play, then pauses it.
-async function openQuietly({ keepFocus = false } = {}) {
+// Opens the preview without taking the focus, lets the intro play, then pauses it (the preview starts paused, card 8 choice 2a).
+function openQuietly({ focus = false } = {}) {
   clearTimeout(introTimer);
   const run = ++introRun;
-  quiet = true;
-  const previous = document.activeElement;
-  const { scrollX, scrollY } = window;
-  preview.open();
-  if (!keepFocus) {
-    const inner = preview.shadowRoot.activeElement;
-    if (inner) inner.blur();
-    if (previous && previous !== document.body && previous.isConnected) previous.focus({ preventScroll: true });
-  }
-  const engine = await waitForEngine();
-  if (run !== introRun) return; // a newer opening took over (it clears quiet by itself)
-  // With reduced motion the first game starts paused and the game then focuses its "Play" button without
-  // preventScroll (and takes the focus). Undo both here, in the same tick, like closeQuietly does.
-  if (!keepFocus) {
-    const inner = preview.shadowRoot.activeElement;
-    if (inner) inner.blur();
-    if (previous && previous !== document.body && previous.isConnected) previous.focus({ preventScroll: true });
-  }
-  if (window.scrollX !== scrollX || window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
-  if (engine && engine.getState().status === 'running') {
-    const intro = state.intro === 'off' ? 0 : parseTime(computed('--_intro-duration'));
-    introTimer = setTimeout(() => { if (run === introRun && isRunning()) preview.pause(); }, intro + parseTime(computed('--_duration')) + 60);
-  }
-  quiet = false;
-}
-
-// Closes the preview without moving the focus or the scroll. The game's close() gives the focus back to its
-// _prevFocus (the Intro button that opened it) without preventScroll, which steals the focus and makes the page jump.
-// Fixing that in the game goes into item 7 of the next card; until then the landing undoes it in the same tick.
-function closeQuietly() {
-  const previous = document.activeElement;
-  const { scrollX, scrollY } = window;
-  quiet = true;
-  preview.close();
-  const now = document.activeElement;
-  if (now !== previous) {
-    if (previous && previous !== document.body && previous.isConnected) previous.focus({ preventScroll: true });
-    else if (now && now !== document.body) now.blur();
-  }
-  window.scrollTo(scrollX, scrollY);
-  quiet = false;
+  preview.open({ focus });
+  if (!isRunning()) return; // reduced motion: the first game already starts paused
+  const intro = state.intro === 'off' ? 0 : parseTime(computed('--_intro-duration'));
+  introTimer = setTimeout(() => { if (run === introRun && isRunning()) preview.pause(); }, intro + parseTime(computed('--_duration')) + 60);
 }
 
 // A new intro needs a new opening.
 function reopen() {
-  closeQuietly();
+  quiet = true;
+  preview.close();
+  quiet = false;
   showButton.hidden = true;
   openQuietly();
-}
-
-// PROVISIONAL, until the game stops redrawing while it is paused (next card): when the playground is off screen and
-// the game is paused with score 0, close the preview quietly (no "Show the game", no focus change) and reopen it
-// (paused, no focus taken) when it comes back. A game with points is never closed.
-const playground = $('#playground');
-if (playground && 'IntersectionObserver' in window) {
-  let closedByScroll = false;
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) {
-      // Focus inside the game: closing it would leave focus on a closed game and make the page jump back on Tab.
-      if (document.activeElement === preview) return;
-      const engine = preview.engine;
-      if (!preview.isOpen || !engine) return;
-      const { status, score } = engine.getState();
-      if (status !== 'paused' || score !== 0) return;
-      clearTimeout(introTimer);
-      introRun++;
-      closeQuietly();
-      closedByScroll = true;
-    } else if (closedByScroll) {
-      closedByScroll = false;
-      if (showButton.hidden && !preview.isOpen) openQuietly();
-    }
-  }).observe(playground);
 }
 
 // Space on the open page: when nothing interactive has the focus, the drawer is closed, the preview is open and paused
@@ -194,13 +123,9 @@ document.addEventListener('keydown', (event) => {
 // Walls and Speed only count in a new game: restart and show it paused.
 function restartPaused() {
   if (!preview.isOpen) return;
-  const previous = document.activeElement;
   clearTimeout(introTimer);
-  quiet = true;
   preview.restart();
   preview.pause();
-  if (previous && previous !== document.activeElement && previous.isConnected) previous.focus({ preventScroll: true });
-  quiet = false;
 }
 
 // The player closed the game (x or Esc): offer a way back.
@@ -208,12 +133,12 @@ preview.addEventListener('snake-close', () => {
   if (quiet) return;
   clearTimeout(introTimer);
   showButton.hidden = false;
-  setTimeout(() => showButton.focus(), 0);
+  setTimeout(() => showButton.focus({ preventScroll: true }), 0);
 });
 
 showButton.addEventListener('click', () => {
   showButton.hidden = true;
-  openQuietly({ keepFocus: true });
+  openQuietly({ focus: true });
 });
 
 // Leaving the game (Tab, a click on a setting) pauses it, so it does not run where nobody is looking.
@@ -257,10 +182,6 @@ function renderColors() {
       label.textContent = 'transparent';
     }
   }
-  // The card around the board follows the board background, so a dark skin does not sit on a white frame.
-  const background = effectiveColor('--_background');
-  if (background) card.style.setProperty('--preview-surface', background);
-  else card.style.removeProperty('--preview-surface');
 }
 
 function renderCode() {
@@ -320,7 +241,6 @@ for (const input of $$('[data-color]')) {
     applyState();
     input.toggleAttribute('data-transparent', false);
     $(`[data-color-value="${input.dataset.color}"]`).textContent = hex;
-    if (input.dataset.color === 'background') card.style.setProperty('--preview-surface', hex);
     renderCode();
   });
 }
@@ -442,4 +362,4 @@ $('#copy-link').addEventListener('click', async (event) => {
 await customElements.whenDefined('snake-game');
 refresh();
 initFeatures();
-await openQuietly();
+openQuietly();

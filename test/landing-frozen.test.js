@@ -21,7 +21,8 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 const sha = (text) => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
 
 const FROZEN = {
-  featuresFaqFooter: '7c8aaea0cb7ac433df1dea9131c41df634602794d24e3cf7ad758d3fc88af749',
+  // card 10: only the size (16.3 KB) changed, in 3 sentences; the reference is now the commit of card 10.
+  featuresFaqFooter: '185f33a4c81266087d3aacdec8e6922951e31861149600d27789b286289a785a',
   'site/config.js': '797a8c90a42475c06baba2ff7b62f0f9167ee84a44049f92e769682964952f86',
   'site/scenes.js': '5c4f070dae04dda62dc12dc76c518464afff9e86c57953dc6736816a4cdb6fb9',
   cssFeaturesToFooterAndScenes: '201dd3df193288c97f7b721cdbe90fa2378928e70b233426735faf2c0fd7875a',
@@ -46,7 +47,7 @@ const ROOT_NAMES = [
   '--text-version', '--text-ui', '--text-lead', '--text-summary', '--text-emoji', '--text-emoji-small',
 ];
 
-test('Features, Questions and footer in index.html are the same as in 8cb27e5', () => {
+test('Features, Questions and footer in index.html are the same as in 8cb27e5 (card 10: only the size of the file changed, 15.4 to 16.3 KB, in 3 sentences)', () => {
   const html = read('index.html');
   const start = html.indexOf('<section id="features"');
   const end = html.indexOf('</footer>') + '</footer>'.length;

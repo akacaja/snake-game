@@ -5,6 +5,7 @@
 (function () {
   'use strict';
 
+  const NO_SCROLL = { preventScroll: true }; // every focus keeps the page where it is
   const TOP = 10;
   const TIMEOUT = 5000; // ms
   // Typing mode (phone lying down, keyboard open): see `leaderboard` below. The query is PHONE_LANDSCAPE of src/theme.js in em (the theme size in px, divided by 16).
@@ -313,7 +314,7 @@
       retry = code === 'offline' || code === 'rate_limited';
       paint();
       say('snake-leaderboard-error', { code });
-      (retry ? save : input).focus();
+      (retry ? save : input).focus(NO_SCROLL);
     };
     // Typing mode follows the visual viewport (the part of the page above the keyboard). These are measures of it, not design sizes.
     const setTyping = (on) => {
@@ -361,7 +362,7 @@
         if (index === me) row.setAttribute('aria-current', 'true');
         list.appendChild(row);
       });
-      title.focus();
+      title.focus(NO_SCROLL);
       const mine = list.children[me];
       if (mine) {
         mine.scrollIntoView({ block: 'nearest' });
@@ -381,7 +382,7 @@
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       e.preventDefault(); // leaves the field only; the next Escape closes
-      save.focus();
+      save.focus(NO_SCROLL);
     });
     // Keep the field above the phone keyboard (not needed in typing mode: the row is already there).
     const reveal = () => requestAnimationFrame(() => { if (!dead && !typing && !form.hidden) input.scrollIntoView({ block: 'nearest' }); });
@@ -446,7 +447,7 @@
     }) : null;
     if (watcher) watcher.observe(game, { attributes: true });
 
-    input.focus();
+    input.focus(NO_SCROLL);
     input.select();
     return () => {
       dead = true;

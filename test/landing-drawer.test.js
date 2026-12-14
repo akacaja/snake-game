@@ -217,7 +217,7 @@ test('features.js scrolls (scrollBy) only on the stacked path, and keeps it inst
 
 test('text-paused is only on the preview: out of ATTRIBUTE_NAMES, out of the generated code', () => {
   const html = read('index.html');
-  assert.match(html, /<snake-game id="preview"[^>]*text-paused="Paused\. Press Resume or Space to play\."/);
+  assert.match(html, /<snake-game id="preview"[^>]*text-paused="Click the board or press space to play\."/);
   assert.ok(!ATTRIBUTE_NAMES.includes('text-paused'), 'applyState would remove it');
   for (const format of FORMATS) assert.ok(!format.make(defaultState()).includes('text-paused'), format.id);
   assert.ok(!/text-paused/.test(read('site/config.js')));
@@ -240,9 +240,16 @@ test('landing.js: Space plays the paused preview only when nothing interactive h
   assert.match(block, /seen < box\.height \/ 2\) return;/, 'half of the card must be visible');
 });
 
-test('landing.js: openQuietly keeps the scroll and the focus when the game opens paused (reduced motion)', () => {
+test('landing.js: the preview opens without the focus through open({ focus }), with none of the old workarounds (the game does it now)', () => {
   const js = landingJs.replace(/\/\/.*$/gm, '');
-  const open = js.slice(js.indexOf('async function openQuietly'), js.indexOf('function closeQuietly'));
-  assert.match(open, /const \{ scrollX, scrollY \} = window;[\s\S]*preview\.open\(\)/);
-  assert.match(open, /await waitForEngine\(\)[\s\S]*window\.scrollTo\(scrollX, scrollY\)/);
+  const open = js.slice(js.indexOf('function openQuietly'), js.indexOf('function reopen'));
+  assert.ok(!/async function openQuietly/.test(js), 'openQuietly is not async');
+  assert.ok(open.includes('preview.open({ focus })'));
+  for (const gone of ['waitForEngine', 'closeQuietly', 'IntersectionObserver', 'scrollTo(', '.blur(', 'shadowRoot.activeElement', '--preview-surface']) {
+    assert.ok(!js.includes(gone), `${gone} is gone`);
+  }
+  assert.ok(!/previous/.test(js.slice(js.indexOf('function restartPaused'), js.indexOf("preview.addEventListener('snake-close'"))), 'restartPaused has no previous');
+  const focuses = js.match(/\.focus\(([^)]*)\)/g) || [];
+  for (const call of focuses) assert.ok(call.includes('preventScroll: true') || call.includes('focus({ preventScroll'), call);
+  assert.ok(focuses.length > 0);
 });

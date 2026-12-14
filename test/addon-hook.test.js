@@ -8,8 +8,8 @@ const proto = SnakeGameElement.prototype;
 const source = readFileSync(new URL('../src/snake-game.js', import.meta.url), 'utf8');
 
 function standIn(attrs = {}) {
-  const calls = { focus: 0, removed: 0, inserted: [] };
-  const action = { hidden: false, focus() { calls.focus += 1; } };
+  const calls = { focus: 0, removed: 0, inserted: [], options: [] };
+  const action = { hidden: false, focus(options) { calls.focus += 1; calls.options.push(options); } };
   const box = { className: '', remove() { calls.removed += 1; } };
   const game = Object.create(proto);
   Object.assign(game, {
@@ -30,6 +30,7 @@ test('without the addon, a game over focuses "Play again" as in 0.2.0 and nothin
   assert.equal(calls.inserted.length, 0);
   assert.equal(action.hidden, false);
   assert.equal(game._addon, null);
+  assert.deepEqual(calls.options, [{ preventScroll: true }], 'the focus does not scroll the page');
 });
 
 test('the addons queue of the page is adopted by the game: a later push registers at once', () => {
@@ -128,6 +129,7 @@ test('_onPointerDown does nothing inside an addon box: no board focus, no swipe'
   let focused = 0;
   const game = Object.create(proto);
   game._anchor = null;
+  game._engine = null;
   game._ui = { board: { focus: () => { focused += 1; }, setPointerCapture() { focused += 100; } } };
   const inside = { closest: (s) => (s === '.addon' ? {} : null) };
   game._onPointerDown({ composedPath: () => [inside], pointerType: 'touch', clientX: 1, clientY: 1, pointerId: 1 });

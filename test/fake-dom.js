@@ -169,7 +169,8 @@ export class FakeElement extends Target {
     return !event.defaultPrevented;
   }
 
-  focus() {
+  focus(options) {
+    this.dom.focusLog.push({ el: this, options });
     const root = this.getRootNode();
     const old = root.activeElement;
     if (old === this) return;
@@ -249,7 +250,7 @@ export function createDom(options = {}) {
     media: true, // false: no matchMedia at all
     ...options,
   };
-  const dom = { state };
+  const dom = { state, focusLog: [] }; // focusLog: every focus() call, with its options
   const make = (tag, className, parent) => {
     const el = new FakeElement(tag, dom);
     if (className) el.className = className;
