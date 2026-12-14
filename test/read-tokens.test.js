@@ -19,7 +19,7 @@ test('parseDuration returns milliseconds', () => {
 
 test('every token is declared in the theme CSS with a comment', () => {
   for (const t of TOKEN_DEFS) {
-    const fallback = t.kind === 'color' ? `var(--_skin-${t.name}, ${t.value})` : t.value;
+    const fallback = t.kind === 'color' && t.skin !== false ? `var(--_skin-${t.name}, ${t.value})` : t.value;
     assert.ok(themeCSS.includes(`--_${t.name}: var(--snake-${t.name}, ${fallback});`), t.name);
     assert.ok(t.doc && t.doc.length > 5, `${t.name} needs a doc`);
   }
@@ -44,11 +44,20 @@ test('a phone board keeps a floor even if board-share is invalid', () => {
   assert.match(themeCSS, /var\(--_board-share\); min-height: 50%/);
 });
 
-test('only color tokens have the skin layer (--_skin-*), after --snake-* and before the default', () => {
+test('only color tokens have the skin layer (--_skin-*), after --snake-* and before the default, unless they have skin: false', () => {
   for (const t of TOKEN_DEFS) {
     const uses = themeCSS.includes(`var(--_skin-${t.name}`);
-    assert.equal(uses, t.kind === 'color', `${t.name} (${t.kind})`);
+    assert.equal(uses, t.kind === 'color' && t.skin !== false, `${t.name} (${t.kind})`);
   }
+});
+
+test('bar-color: the color of the inline bar. --snake-bar-color, then --snake-text-color, then the page; never the skin', () => {
+  const def = TOKEN_DEFS.find((t) => t.name === 'bar-color');
+  assert.equal(def.kind, 'color');
+  assert.equal(def.skin, false);
+  assert.equal(def.value, 'var(--snake-text-color, currentColor)');
+  assert.ok(themeCSS.includes('--_bar-color: var(--snake-bar-color, var(--snake-text-color, currentColor));'));
+  assert.ok(!themeCSS.includes('--_skin-bar-color'));
 });
 
 test('food-emoji-size is a share of the spacing: 75% by default, an invalid value falls back', () => {

@@ -4,14 +4,31 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-14
+
+### Fixed
+
+- The focus the game and the leaderboard give by code no longer scrolls the page (`preventScroll` everywhere, also in the modal). `close()` gives the focus back to the element that had it before only if the focus was inside the game.
+- The game no longer redraws when nothing changes: paused, off screen or with the tab hidden, it asks for no frames. It draws again when something changes (attributes, `style` or `class` of the tag, a resize, `refreshStyles()`), and within half a second for changes made from outside (a class on `<html>`, `:root`, dark mode, a skin registered later).
+- In inline mode, the score, Pause and × are readable on any page: they no longer take the text color of the skin (Halloween over white was about 1.1:1). Their hover and focus keep the contrast.
+
 ### Added
 
+- `open({ focus: false })`: in inline mode, opens without moving the focus. Modal ignores it.
+- `--snake-bar-color`: the color of the score, Pause and × in inline mode. Default: `--snake-text-color`, else the text color of the page; never the skin.
+- A tap or click on the paused board (or its veil, not on a button) continues the game. A finished game still waits for "Play again".
+- Tests for the contrast of the texts in every skin and for the frames of the loop.
 - A landing page at the site root (`index.html` + `site/`), in English: a playground with the real game (skin, grid, snake, gap, colors, walls, intro, speed and leaderboard), the code ready to paste (HTML, CSS tokens and a prompt for AI) in a "Get code" drawer, with Copy code and Copy link and a confirmation message (and a clear message when the browser blocks copying), six animated feature illustrations, a FAQ and a footer. It uses no dependencies, and the page itself has no build step (it loads the built `dist/`); the only external request is the page fonts. On a phone, the feature animation sits right below the open item.
 - `site/config.js` and `site/scenes.js`: pure modules (no DOM) with the code generator, the share link and the illustration frames, with tests.
 - `site/landing.js` (playground, settings and copy), `site/drawer.js` (the code drawer), `site/features.js` (feature list and illustrations) and `site/landing.css` (the landing page's only colors and sizes).
 
 ### Changed
 
+- In inline mode, a running game that leaves the screen pauses, as when the tab is hidden. Coming back draws one frame and it stays paused.
+- `grid`, `snake`, `food`, `food-halo`, `intro` and `transitions` are now observed: changing them shows at once.
+- A renderer of your own that animates with `scene.time` stays still while the game is paused.
+- The default text of the pause is "Paused. Tap the board or press space to continue.".
+- The landing page: the preview card is always white, and the workarounds for focus, scroll and battery are gone (the game does it now). The preview text is "Click the board or press space to play.".
 - `npm run serve:pages` and `node scripts/serve.js` list the landing page first, then the demo.
 - The READMEs point to the landing page and to the demo.
 

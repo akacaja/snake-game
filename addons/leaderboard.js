@@ -1,7 +1,8 @@
-/* snake-game v0.3.1 | MIT (c) 2026 Carolina Cajazeira (@akacaja) | Generated from src/addons/leaderboard.js. Do not edit. */
+/* snake-game v0.3.2 | MIT (c) 2026 Carolina Cajazeira (@akacaja) | Generated from src/addons/leaderboard.js. Do not edit. */
 (function () {
   'use strict';
 
+  const NO_SCROLL = { preventScroll: true };
   const TOP = 10;
   const TIMEOUT = 5000;
   const TYPING_QUERY = '(pointer: coarse) and (orientation: landscape) and (max-height: 33.75em)';
@@ -287,7 +288,7 @@
       retry = code === 'offline' || code === 'rate_limited';
       paint();
       say('snake-leaderboard-error', { code });
-      (retry ? save : input).focus();
+      (retry ? save : input).focus(NO_SCROLL);
     };
     const setTyping = (on) => {
       if (on) {
@@ -332,7 +333,7 @@
         if (index === me) row.setAttribute('aria-current', 'true');
         list.appendChild(row);
       });
-      title.focus();
+      title.focus(NO_SCROLL);
       const mine = list.children[me];
       if (mine) {
         mine.scrollIntoView({ block: 'nearest' });
@@ -352,7 +353,7 @@
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
-      save.focus();
+      save.focus(NO_SCROLL);
     });
     const reveal = () => requestAnimationFrame(() => { if (!dead && !typing && !form.hidden) input.scrollIntoView({ block: 'nearest' }); });
     input.addEventListener('focus', reveal);
@@ -415,7 +416,7 @@
     }) : null;
     if (watcher) watcher.observe(game, { attributes: true });
 
-    input.focus();
+    input.focus(NO_SCROLL);
     input.select();
     return () => {
       dead = true;

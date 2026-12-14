@@ -1,4 +1,4 @@
-/* snake-game v0.3.1 | MIT (c) 2026 Carolina Cajazeira (@akacaja) | Generated from src/skins/natal.js. Do not edit. */
+/* snake-game v0.3.2 | MIT (c) 2026 Carolina Cajazeira (@akacaja) | Generated from src/skins/natal.js. Do not edit. */
 (globalThis.snakeGameSkins = globalThis.snakeGameSkins || []).push(['natal', {
   foods: [
     { emoji: '🎄', names: { en: 'Christmas tree', pt: 'árvore de Natal' } },

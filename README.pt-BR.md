@@ -17,7 +17,7 @@ Por padrão o jogo começa fechado. O atributo `open` faz ele abrir sozinho, com
 
 Há duas formas. Escolha uma.
 
-**A. Um arquivo só (funciona com duplo clique, sem servidor).** Copie `dist/snake-game.js` para o seu site e carregue com uma tag de script normal. Ele registra `<snake-game>` e expõe um global `SnakeGame`. Tamanho: **15,4 KB** comprimido com gzip (`dist/snake-game.js`, medido com o zlib do Node, nível padrão).
+**A. Um arquivo só (funciona com duplo clique, sem servidor).** Copie `dist/snake-game.js` para o seu site e carregue com uma tag de script normal. Ele registra `<snake-game>` e expõe um global `SnakeGame`. Tamanho: **16,3 KB** comprimido com gzip (`dist/snake-game.js`, medido com o zlib do Node, nível padrão).
 
 ```html
 <script src="snake-game.js"></script>
@@ -31,9 +31,9 @@ Há duas formas. Escolha uma.
 
 O arquivo `dist/snake-game.js` é gerado. Não edite. Ele não tem comentários (o código de `src/` tem). `addons/` e `skins/` também são gerados, a partir de `src/addons/` e `src/skins/`. Depois de mudar qualquer coisa em `src/`, rode `npm run build`.
 
-Extras como skins e ranking são sempre arquivos opcionais: o arquivo principal nunca os inclui. O ranking é `addons/leaderboard.js`, com **6,4 KB** comprimido com gzip (veja [Ranking](#ranking)).
+Extras como skins e ranking são sempre arquivos opcionais: o arquivo principal nunca os inclui. O ranking é `addons/leaderboard.js`, com **6,5 KB** comprimido com gzip (veja [Ranking](#ranking)).
 
-Suporte de navegadores: o modal usa o elemento nativo `<dialog>`, então você precisa de um navegador de 2022 ou mais novo (Safari 15.4+, Firefox 98+, Chrome 99+). Quando a página é aberta por `file://`, alguns navegadores (o Safari em especial) podem não guardar a melhor pontuação.
+Suporte de navegadores: o modal usa o elemento nativo `<dialog>`, então você precisa de um navegador de 2022 ou mais novo (Safari 15.4+, Firefox 98+, Chrome 99+). Quando a página é aberta por `file://`, alguns navegadores (o Safari em especial) podem não guardar a melhor pontuação. Em navegadores mais antigos que o Safari 15, a página pode rolar um pouco quando o jogo abre, porque o `preventScroll` não é suportado.
 
 ## Formas de abrir o jogo
 
@@ -60,7 +60,7 @@ Suporte de navegadores: o modal usa o elemento nativo `<dialog>`, então você p
 <snake-game mode="inline" open></snake-game>
 ```
 
-No modo inline o jogo ocupa a largura do seu contêiner, também quando o contêiner é uma linha flex ou grid (a tag recebe `width: 100%`). Para usar outra largura, defina na tag no seu CSS, por exemplo `snake-game { width: 480px; }`. A sua regra vence a padrão. Toda vez que o jogo abre, começa uma partida nova. Se o contêiner ainda não tem tamanho (por exemplo, está escondido), o jogo começa no primeiro quadro com tamanho, e `pause()` e `restart()` não fazem nada até lá. Escape ou o botão de fechar fecha o jogo.
+No modo inline o jogo ocupa a largura do seu contêiner, também quando o contêiner é uma linha flex ou grid (a tag recebe `width: 100%`). Para usar outra largura, defina na tag no seu CSS, por exemplo `snake-game { width: 480px; }`. A sua regra vence a padrão. Toda vez que o jogo abre, começa uma partida nova. Se o contêiner ainda não tem tamanho (por exemplo, está escondido), o jogo começa no primeiro quadro com tamanho, e `pause()` e `restart()` não fazem nada até lá. Escape ou o botão de fechar fecha o jogo. Um jogo em andamento que sai da tela pausa, como quando a aba é escondida.
 
 ## Atributos
 
@@ -103,7 +103,7 @@ Todos os textos podem ser trocados. Use `{score}` e `{best}` onde se aplicam.
 | `text-game-over-other` | `Game over, {score} points` |
 | `text-play-again` | `Play again` |
 | `text-pause` / `text-resume` | `Pause` / `Resume` |
-| `text-paused` | `Paused. Press space to continue.` |
+| `text-paused` | `Paused. Tap the board or press space to continue.` |
 | `text-close` | `Close game` |
 | `text-ate` | `Score {score}` (lido por leitores de tela quando a cobra come) |
 | `text-ate-food` | `Ate {food}. Score {score}` (o mesmo, quando a comida é um emoji de uma skin; `{food}` é o nome dela) |
@@ -119,6 +119,8 @@ O texto de fim de jogo depende do número (`Intl.PluralRules`). O idioma vem do 
 ## Métodos e propriedades
 
 `open()`, `close()`, `toggle()`, `pause()`, `resume()`, `togglePause()`, `restart()`, `refreshStyles()`.
+
+`open({ focus: false })`: no modo inline, abre sem mover o foco (para prévias e páginas que abrem o jogo sozinhas). O modal ignora. `close()` devolve o foco ao elemento que o tinha antes só se o foco estava dentro do jogo.
 
 Propriedades: `isOpen` (somente leitura), `engine` (somente leitura, o jogo atual), `renderers` (leitura e escrita, veja abaixo).
 
@@ -155,6 +157,7 @@ snake-game { --snake-color: rebeccapurple; --snake-spacing: 40px; }
 | `--snake-background`, `--snake-backdrop` | Fundo do tabuleiro e a cobertura da página no modo modal |
 | `--snake-board-width`, `--snake-board-height`, `--snake-board-share` | Tamanho máximo do tabuleiro e a parte da tela do celular que ele ocupa (porcentagem, padrão `75%`) |
 | `--snake-text-color`, `--snake-font`, `--snake-font-size` | Textos |
+| `--snake-bar-color` | Só no modo inline: placar, Pause e × acima do tabuleiro. Padrão: `--snake-text-color`, senão a cor do texto da sua página; nunca a da skin. Mantenha 4,5:1 com a sua página. |
 | `--snake-focus-color`, `--snake-button-size` | Contorno do foco do teclado, tamanho mínimo dos botões |
 | `--snake-highlight-color` | O seu próprio nome no Top 10 (também em negrito). Padrão: a cor do foco. Mantenha 4,5:1 com o fundo. Uma skin pode defini-la |
 | `--snake-field-font-size` | Tamanho do texto do campo de nome (padrão `16px`; mantenha 16px ou mais, para o iPhone não dar zoom) |
@@ -164,7 +167,9 @@ Por padrão, a cabeça é o espaçamento menos `--snake-gap` (30px) e a ponta do
 
 No celular (tela de toque, lado menor até 540px), no modo modal, o tabuleiro ocupa `--snake-board-share` da tela: 75% da largura com o celular deitado (placar e botões à direita) e 75% da altura com o celular em pé (placar em cima). Girar o celular mantém a partida. Computadores, tablets e o modo `inline` mantêm o layout normal.
 
-As mudanças são percebidas enquanto o jogo está aberto. Você pode forçar com `refreshStyles()`. Mantenha a cor do texto com contraste de pelo menos 4,5:1 com o fundo (a página de teste avisa).
+No modo inline, o placar, o Pause e o × ficam na sua página, não no tabuleiro, então nunca usam a cor de texto de uma skin. A cor deles é a primeira que existir: `--snake-bar-color`, depois `--snake-text-color`, depois a cor do texto da sua página. Por exemplo, `snake-game { --snake-bar-color: #333; }`.
+
+As mudanças são percebidas enquanto o jogo está aberto. Atributos, `style` e `class` da tag aparecem na hora. Mudanças feitas de fora (uma classe no `<html>`, o `:root`, o modo escuro, uma skin registrada depois) aparecem em até meio segundo. Você pode forçar com `refreshStyles()`. O jogo não redesenha enquanto nada muda (pausado, fora da tela ou com a aba escondida), e um renderer seu que anima com `scene.time` fica parado enquanto o jogo está pausado. Mantenha a cor do texto com contraste de pelo menos 4,5:1 com o fundo (a página de teste avisa).
 
 ## Skins
 
@@ -180,7 +185,7 @@ Uma skin é um tema opcional: a comida vira um emoji (um diferente a cada vez, n
 - Um emoji que o aparelho não consegue mostrar fica fora do sorteio. Se nenhum puder ser mostrado, aparece o círculo ou quadrado normal (com a cor de comida da paleta). Um nome que não está registrado, por exemplo porque o arquivo não carregou, dá um aviso no console e o jogo normal.
 - `food` e `food-halo` só mudam o círculo ou o quadrado: a comida emoji mantém a própria forma e não tem brilho.
 - Navegadores com proteção contra fingerprinting (por exemplo o Firefox com `privacy.resistFingerprinting`, o Brave ou o Tor Browser) podem alterar o teste no canvas que vê quais emojis o aparelho mostra. Aí um emoji pode ficar de fora (aparece o círculo ou o quadrado normal) ou aparecer como um quadrado vazio.
-- Sua própria skin: adicione `[nome, skin]` em `globalThis.snakeGameSkins` (funciona em qualquer ordem, também com módulos ES) ou chame `SnakeGame.registerSkin(nome, skin)`, que devolve `true` ou `false`. A paleta aceita só tokens de cor, sem o prefixo `--snake-`. Cada comida precisa de um emoji e de um nome (`en` e `pt`, por exemplo). O que não for válido é ignorado, com um aviso. `foods` que não é uma lista é ignorado, com um aviso.
+- Sua própria skin: adicione `[nome, skin]` em `globalThis.snakeGameSkins` (funciona em qualquer ordem, também com módulos ES) ou chame `SnakeGame.registerSkin(nome, skin)`, que devolve `true` ou `false`. A paleta aceita só tokens de cor (exceto `bar-color`), sem o prefixo `--snake-`. Cada comida precisa de um emoji e de um nome (`en` e `pt`, por exemplo). O que não for válido é ignorado, com um aviso. `foods` que não é uma lista é ignorado, com um aviso.
 
 ```js
 (globalThis.snakeGameSkins = globalThis.snakeGameSkins || []).push(['pizza', {
@@ -206,7 +211,7 @@ Num celular deitado (só no modo modal), quando o teclado deixa pouco espaço, a
 <snake-game open></snake-game>
 ```
 
-O arquivo pode vir antes ou depois do jogo. Com módulos ES, acrescente `import './addons/leaderboard.js';` (é um import só pelo efeito). Nos dois casos, `addons/leaderboard.js` precisa estar publicado junto com o resto do seu site. Ele tem **6,4 KB** comprimido com gzip.
+O arquivo pode vir antes ou depois do jogo. Com módulos ES, acrescente `import './addons/leaderboard.js';` (é um import só pelo efeito). Nos dois casos, `addons/leaderboard.js` precisa estar publicado junto com o resto do seu site. Ele tem **6,5 KB** comprimido com gzip.
 
 - **Local (padrão).** O Top 10 fica neste navegador (`localStorage`). Cada username guarda só a melhor pontuação. São usadas três chaves, todas começando com `leaderboard-key` (padrão `snake-game-leaderboard`): a lista (até 10 entradas), `-name` (o último username, para preencher o campo da próxima vez) e `-keys` (veja o próximo item). Com `leaderboard-key=""` nada é guardado (nem o último username) e a lista dura até a página fechar. Com a chave vazia e um serviço, cada salvamento conta como um navegador novo, então o serviço responde "nome em uso" para um nome salvo antes (o mesmo vale para um valor que começa com `-`). Não há filtro de nomes ofensivos, porque só quem joga neste navegador vê a lista.
 - **Um serviço.** Com `leaderboard-url="https://scores.example.org/api"` o jogo envia a pontuação a esse serviço e mostra o Top 10 dele. Na primeira vez que um nome é salvo, o serviço devolve uma chave aleatória. O jogo a guarda no navegador (separada para cada endereço) e a envia nos próximos salvamentos, então só esse navegador consegue atualizar esse nome. Outro navegador recebe "Esse nome já está em uso". Os pedidos, as respostas e os códigos de erro estão em [docs/leaderboard-api.pt-BR.md](docs/leaderboard-api.pt-BR.md). Se o serviço estiver fora do ar, o jogo avisa e não trava.
@@ -293,7 +298,7 @@ Pelo arquivo único é `SnakeGame.createEngine(...)`. O global `SnakeGame` tamb�
 ## Controles e acessibilidade
 
 - Teclado: setas ou WASD, Espaço pausa, Escape fecha. As teclas só agem com o jogo aberto (no modo `inline`, enquanto ele tem o foco). Enquanto você digita num campo de texto do jogo (como o campo de nome do ranking), as teclas só digitam: Enter salva e Escape sai do campo.
-- Toque: deslize o dedo. A página não rola enquanto você desliza sobre o tabuleiro.
+- Toque: deslize o dedo. A página não rola enquanto você desliza sobre o tabuleiro. Um toque ou clique no tabuleiro pausado continua o jogo (um jogo terminado espera o "Play again"). Os focos que o jogo dá por código nunca rolam a página. No modo inline, um jogo em andamento que sai da tela pausa.
 - O tabuleiro tem rótulo, pontuações e fim de jogo são anunciados, os botões são botões de verdade com pelo menos 44 px, e o contorno do foco é visível.
 - Com `prefers-reduced-motion`, nada se anima e o jogo abre pausado.
 

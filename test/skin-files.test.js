@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { TOKEN_DEFS } from '../src/theme.js';
+import { TOKEN_DEFS, hasSkinLayer } from '../src/theme.js';
 import { normalizeSkin } from '../src/skins.js';
 import { contrastRatio } from '../demo/contrast.js';
 
@@ -12,7 +12,7 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // The tests run the generated files (skins/), the ones the people load. The sources are in src/skins/.
 const dir = join(root, 'skins');
 const files = readdirSync(dir).filter((f) => f.endsWith('.js')).sort();
-const colorNames = TOKEN_DEFS.filter((t) => t.kind === 'color').map((t) => t.name);
+const colorNames = TOKEN_DEFS.filter(hasSkinLayer).map((t) => t.name);
 
 // Runs a skin file as a classic script and returns what it put in the queue.
 function load(file) {

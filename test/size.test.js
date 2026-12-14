@@ -9,8 +9,10 @@ const gzipped = (file) => gzipSync(readFileSync(new URL(`../${file}`, import.met
 // and then update the sizes written in README.md and README.pt-BR.md.
 
 // The main file was 14,729 B in 0.2.0. The leaderboard hook (card 6) may add about 1 KB.
-const MAIN_MAX_GZIP = 15700;
-// The leaderboard addon is a separate, optional file. 6,500 B is the safety limit set with the card.
+// 0.3.2: focus, the loop that rests, the IO, the inline bar and the frame error recovery took it to 16,256 B.
+// The limit is that plus 100 B, rounded up to the hundred (the rule of the card 10 plan).
+const MAIN_MAX_GZIP = 16400;
+// The leaderboard addon is a separate, optional file. 6,500 B is the safety limit set with the card (6,451 B in 0.3.2).
 const ADDON_MAX_GZIP = 6500;
 // Each skin is a small file. The biggest one (natal) is 519 B in 0.3.1: the limit is that plus about 3%, rounded to 10.
 const SKIN_MAX_GZIP = 540;

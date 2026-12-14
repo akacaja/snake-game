@@ -273,6 +273,7 @@ a:hover { color: var(--link-hover); }
   border-radius: var(--radius-card);
   background: var(--surface);
   overflow: hidden;
+  overflow-anchor: none; /* "Show the game" (44px) comes and goes under the game: the page must not scroll to follow what moved */
 }
 
 .stage {
@@ -285,12 +286,11 @@ a:hover { color: var(--link-hover); }
 }
 
 .preview {
-  --preview-surface: var(--surface);
   position: sticky;
   top: 24px;
   padding: 12px;
   border-radius: var(--radius-board);
-  background: var(--preview-surface);
+  background: var(--surface);
 }
 
 /* The page is light, so the pause veil is a light cover too: 60% of the skin backdrop (white without a skin). */
